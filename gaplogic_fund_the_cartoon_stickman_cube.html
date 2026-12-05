@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GapLogic — Fund The Cartoon (Stickman &amp; Cube)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --red: #ef4444;
+      --yellow: #ffe230;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 52%);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+    .g-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--red);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.45);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--yellow); }
+    .hero {
+      text-align: center;
+      padding: 44px 10px 26px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 226, 48, 0.14);
+      border: 1px solid rgba(255, 226, 48, 0.4);
+      color: var(--yellow);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+    h1 span { color: var(--yellow); }
+    .sub {
+      max-width: 620px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.96rem;
+      padding: 12px 22px;
+      border-radius: 12px;
+      transition: transform 0.12s, box-shadow 0.15s, background 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--yellow);
+      color: #0f172a;
+      box-shadow: 0 8px 22px rgba(255, 226, 48, 0.25);
+    }
+    .btn-primary:hover { background: #fde047; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #334155; }
+
+    .card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      margin-top: 26px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #0b1220;
+    }
+    canvas#cartoonCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+    .hud-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: var(--cyan);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .slider-box {
+      margin-top: 18px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .member-count {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--yellow);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--yellow);
+      height: 10px;
+      cursor: pointer;
+    }
+    .milestones {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .ms {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s, background 0.15s;
+      text-align: left;
+      color: var(--ink);
+    }
+    .ms:hover { transform: translateY(-2px); border-color: var(--cyan); }
+    .ms.unlocked {
+      border-color: var(--green);
+      background: rgba(52, 211, 153, 0.12);
+    }
+    .ms-num {
+      font-weight: 900;
+      color: var(--yellow);
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .ms-label { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+    .ms.unlocked .ms-label { color: #d1fae5; }
+
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .tier {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .tier.featured {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 1px rgba(255, 226, 48, 0.35);
+    }
+    .tier-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    .tier-price {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .tier-price span { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .tier ul {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .tier ul li::before {
+      content: "✓ ";
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .credit-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .credit-input {
+      flex: 1;
+      min-width: 210px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--ink);
+      font-size: 0.96rem;
+      outline: none;
+    }
+    .credit-input:focus { border-color: var(--yellow); }
+    .endcard-preview {
+      margin-top: 16px;
+      background: #05070b;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 14px;
+      padding: 22px 16px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .endcard-line {
+      color: var(--green);
+      font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+      font-weight: 800;
+      word-break: break-word;
+    }
+    .endcard-sub {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+
+    .faq-list { display: grid; gap: 10px; margin-top: 14px; }
+    .faq-item {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .faq-q {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq-a {
+      display: none;
+      padding: 0 16px 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .faq-item.open .faq-a { display: block; }
+
+    footer {
+      text-align: center;
+      margin-top: 38px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .modal h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .modal p { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand">
+        <div class="g-badge">G</div>
+        <span>GapLogic</span>
+      </div>
+      <div class="nav-links">
+        <a href="#upgrade">Upgrade World</a>
+        <a href="#tiers">Support</a>
+        <a href="#credits">Credits</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="pill">Red G-Cap Stickman &amp; Cube Official Page</div>
+      <h1>Help Upgrade <span>GapLogic</span> &amp; Feed Cube.</h1>
+      <p class="sub">
+        Every Short and 4-minute Episode stays 100% free on YouTube. Supporters unlock wilder cartoon worlds, faster episodes, and infinite tuna for my square cat Cube.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#upgrade">Drag The Upgrade Slider</a>
+        <a class="btn btn-secondary" href="#tiers">See Support Tiers</a>
+      </div>
+    </header>
+
+    <section class="card" id="upgrade">
+      <div class="section-head">
+        <div>
+          <h2>See What Supporters Unlock</h2>
+          <p style="color: var(--muted); font-size: 0.92rem;">Drag the slider or tap any milestone to watch our world upgrade live.</p>
+        </div>
+        <button class="btn btn-secondary" id="btnPoke" type="button">Poke Cube</button>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="hud-tag" id="hudStatus">WORLD LEVEL 0 · BLUEPRINT VOID</div>
+        <canvas id="cartoonCanvas" width="960" height="540"></canvas>
+      </div>
+
+      <div class="slider-box">
+        <div class="slider-top">
+          <span style="font-weight: 700;">Drag to add GapLogic Supporters:</span>
+          <span class="member-count" id="memberLabel">75 Supporters</span>
+        </div>
+        <input id="memberSlider" type="range" min="0" max="500" step="5" value="75" aria-label="Supporter count slider" />
+        <div class="milestones" id="milestoneGrid">
+          <button class="ms" type="button" data-val="0"><div class="ms-num"><span>0</span><span>Start</span></div><div class="ms-label">Dark Blueprint Void</div></button>
+          <button class="ms" type="button" data-val="25"><div class="ms-num"><span>25</span><span>Unlocked</span></div><div class="ms-label">Red Sneakers + Sky</div></button>
+          <button class="ms" type="button" data-val="75"><div class="ms-num"><span>75</span><span>Unlocked</span></div><div class="ms-label">Teal Cottage Yard</div></button>
+          <button class="ms" type="button" data-val="150"><div class="ms-num"><span>150</span><span>Next</span></div><div class="ms-label">Cube's Tuna Bowl</div></button>
+          <button class="ms" type="button" data-val="300"><div class="ms-num"><span>300</span><span>Next</span></div><div class="ms-label">5G Wi-Fi Router</div></button>
+          <button class="ms" type="button" data-val="500"><div class="ms-num"><span>500</span><span>Max</span></div><div class="ms-label">VIP Crown + Party</div></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="tiers">
+      <div class="section-head">
+        <div>
+          <h2>Pick How You Support GapLogic</h2>
+          <p style="color: var(--muted); font-size: 0.92rem;">Every video stays free. Clicking Join opens our external support page in a new tab.</p>
+        </div>
+      </div>
+      <div class="tiers">
+        <div class="tier">
+          <div>
+            <div class="tier-badge">Tier 1</div>
+            <div class="tier-price">$3 <span>/ month</span></div>
+            <p style="color: var(--muted); font-size: 0.88rem; margin: 8px 0 12px;">Buy Cube a fresh can of square tuna.</p>
+            <ul>
+              <li>Your name in monthly Episode credits</li>
+              <li>Behind-the-scenes animation peeks</li>
+              <li>Cube's eternal square gratitude</li>
+            </ul>
+          </div>
+          <button class="btn btn-secondary join-btn" type="button" data-tier="Cube Treat Donor ($3/mo)">Join for $3</button>
+        </div>
+
+        <div class="tier featured">
+          <div>
+            <div class="tier-badge">Most Popular</div>
+            <div class="tier-price">$8 <span>/ month</span></div>
+            <p style="color: var(--muted); font-size: 0.88rem; margin: 8px 0 12px;">Vote on where I get trapped next.</p>
+            <ul>
+              <li>Vote on next 4-min Episode topic</li>
+              <li>Early access to new Episodes</li>
+              <li>Your name in every Episode end-card</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary join-btn" type="button" data-tier="Episode Producer ($8/mo)">Join for $8</button>
+        </div>
+
+        <div class="tier">
+          <div>
+            <div class="tier-badge">Big Chair</div>
+            <div class="tier-price">$18 <span>/ month</span></div>
+            <p style="color: var(--muted); font-size: 0.88rem; margin: 8px 0 12px;">You basically own the Wi-Fi router.</p>
+            <ul>
+              <li>Your name drawn inside an Episode</li>
+              <li>Shoutout by Stickman in the credits</li>
+              <li>All Episode Producer perks included</li>
+            </ul>
+          </div>
+          <button class="btn btn-secondary join-btn" type="button" data-tier="Executive Producer ($18/mo)">Join for $18</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="credits">
+      <h2>Preview Your Name In The End-Card</h2>
+      <p style="color: var(--muted); font-size: 0.92rem; margin-top: 4px;">Type your name below — nothing is saved or sent anywhere, it just updates this screen live.</p>
+      <div class="credit-box">
+        <input class="credit-input" id="nameInput" type="text" maxlength="28" placeholder="Type your name (e.g. Alex)" />
+        <button class="btn btn-primary" id="btnPreviewName" type="button">Preview Credits</button>
+      </div>
+      <div class="endcard-preview">
+        <div class="endcard-line" id="endcardText">[gaplogic_status: funded_by_awesome_viewer]</div>
+        <div class="endcard-sub" id="endcardSub">Stickman &amp; Cube officially salute you.</div>
+      </div>
+    </section>
+
+    <section class="card" id="faq">
+      <h2>Quick Questions (Answered By Stickman)</h2>
+      <div class="faq-list">
+        <div class="faq-item open">
+          <button class="faq-q" type="button"><span>Do I have to pay to watch GapLogic?</span><span>+</span></button>
+          <div class="faq-a">Nope! Every Short and every 4-minute Episode stays 100% free on YouTube. Support is totally optional.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button"><span>Where does the support go?</span><span>+</span></button>
+          <div class="faq-a">Into building bigger 4-minute episodes, new animated worlds, better sound design, and keeping Cube from chewing on the fiber optic cable.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button"><span>Does this website collect my payment or personal info?</span><span>+</span></button>
+          <div class="faq-a">Zero! This page is a static interactive fan site on GitHub Pages. Join buttons open our official support platform in a new tab.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      GapLogic · Original 4th-Wall Stickman Comedy · Hosted free on GitHub Pages
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="joinModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Support GapLogic</h3>
+      <p id="modalDesc">You selected a tier! Click below to open our official support link in a new tab.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCloseModal" type="button">Stay Here</button>
+        <a class="btn btn-primary" id="modalExternalLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">Open Support Page</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === REPLACE THIS LINK WITH YOUR BUY ME A COFFEE / PATREON / YOUTUBE LINK ===
+    const SUPPORT_URL = "https://www.buymeacoffee.com/gaplogic";
+
+    const canvas = document.getElementById("cartoonCanvas");
+    const ctx = canvas.getContext("2d");
+    const slider = document.getElementById("memberSlider");
+    const memberLabel = document.getElementById("memberLabel");
+    const hudStatus = document.getElementById("hudStatus");
+    const milestoneBtns = Array.from(document.querySelectorAll(".ms"));
+    const nameInput = document.getElementById("nameInput");
+    const btnPreviewName = document.getElementById("btnPreviewName");
+    const endcardText = document.getElementById("endcardText");
+    const endcardSub = document.getElementById("endcardSub");
+    const btnPoke = document.getElementById("btnPoke");
+    const joinModal = document.getElementById("joinModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalExternalLink = document.getElementById("modalExternalLink");
+    const btnCloseModal = document.getElementById("btnCloseModal");
+
+    let members = 75;
+    let pokeTimer = 0;
+    let t = 0;
+
+    function updateUI(val) {
+      members = Number(val);
+      slider.value = members;
+      memberLabel.textContent = `${members} Supporters`;
+
+      let label = "WORLD LEVEL 0 · BLUEPRINT VOID";
+      if (members >= 500) label = "WORLD LEVEL 5 · VIP CROWN + PARTY MODE!";
+      else if (members >= 300) label = "WORLD LEVEL 4 · 5G WI-FI ROUTER UNLOCKED";
+      else if (members >= 150) label = "WORLD LEVEL 3 · CUBE'S TUNA BOWL UNLOCKED";
+      else if (members >= 75) label = "WORLD LEVEL 2 · TEAL COTTAGE YARD UNLOCKED";
+      else if (members >= 25) label = "WORLD LEVEL 1 · RED SNEAKERS + SKY";
+      hudStatus.textContent = label;
+
+      milestoneBtns.forEach((btn) => {
+        const mv = Number(btn.dataset.val);
+        const unlocked = members >= mv && mv > 0;
+        btn.classList.toggle("unlocked", unlocked);
+        const tag = btn.querySelector(".ms-num span:last-child");
+        if (mv === 0) tag.textContent = "Base";
+        else tag.textContent = unlocked ? "✓ On" : "Locked";
+      });
+    }
+
+    slider.addEventListener("input", (e) => updateUI(e.target.value));
+    milestoneBtns.forEach((btn) => {
+      btn.addEventListener("click", () => updateUI(btn.dataset.val));
+    });
+
+    btnPoke.addEventListener("click", () => {
+      pokeTimer = 1.6;
+    });
+
+    function previewCredits() {
+      const raw = (nameInput.value || "").trim();
+      const safe = raw ? raw.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") : "awesome_viewer";
+      endcardText.textContent = `[gaplogic_status: funded_by_${safe || "awesome_viewer"}]`;
+      endcardSub.textContent = raw
+        ? `Thank you, ${raw}! Cube is officially doing a happy square bounce.`
+        : "Stickman & Cube officially salute you.";
+      pokeTimer = 1.4;
+    }
+
+    btnPreviewName.addEventListener("click", previewCredits);
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") previewCredits();
+    });
+
+    document.querySelectorAll(".join-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        modalTitle.textContent = btn.dataset.tier;
+        modalDesc.textContent = "Ready to join? Clicking the button below opens GapLogic's external support page in a new tab.";
+        modalExternalLink.href = SUPPORT_URL;
+        joinModal.classList.add("open");
+      });
+    });
+
+    btnCloseModal.addEventListener("click", () => joinModal.classList.remove("open"));
+    joinModal.addEventListener("click", (e) => {
+      if (e.target === joinModal) joinModal.classList.remove("open");
+    });
+
+    document.querySelectorAll(".faq-q").forEach((q) => {
+      q.addEventListener("click", () => {
+        q.parentElement.classList.toggle("open");
+      });
+    });
+
+    // --- LIVE CARTOON RENDERER ---
+    function drawScene() {
+      t += 0.035;
+      if (pokeTimer > 0) pokeTimer = Math.max(0, pokeTimer - 0.035);
+
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Background
+      if (members < 25) {
+        ctx.fillStyle = "#0b1220";
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 48) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y < H; y += 48) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 420); ctx.lineTo(W, 420); ctx.stroke();
+      } else {
+        // Sunny cartoon sky
+        const sky = ctx.createLinearGradient(0, 0, 0, 420);
+        sky.addColorStop(0, "#38bdf8");
+        sky.addColorStop(1, "#bae6fd");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, 420);
+        // Sun
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath(); ctx.arc(820, 95, 44, 0, Math.PI * 2); ctx.fill();
+        // Clouds
+        const cx = ((t * 22) % (W + 180)) - 90;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(cx, 110, 26, 0, Math.PI * 2);
+        ctx.arc(cx + 28, 102, 32, 0, Math.PI * 2);
+        ctx.arc(cx + 58, 112, 24, 0, Math.PI * 2);
+        ctx.fill();
+        // Green grass
+        ctx.fillStyle = "#4ade80";
+        ctx.fillRect(0, 400, W, H - 400);
+        ctx.fillStyle = "#22c55e";
+        ctx.fillRect(0, 400, W, 14);
+      }
+
+      // 2. Teal Cottage (75+)
+      if (members >= 75) {
+        ctx.fillStyle = "#14b8a6";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 4;
+        ctx.fillRect(620, 250, 210, 155);
+        ctx.strokeRect(620, 250, 210, 155);
+        // Roof
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.moveTo(598, 255); ctx.lineTo(725, 165); ctx.lineTo(852, 255); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Yellow Door
+        ctx.fillStyle = "#ffe230";
+        ctx.fillRect(700, 320, 52, 85);
+        ctx.strokeRect(700, 320, 52, 85);
+        // Window
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(644, 286, 38, 38);
+        ctx.strokeRect(644, 286, 38, 38);
+      }
+
+      // 3. 5G Wi-Fi Router (300+)
+      if (members >= 300) {
+        const rx = 180, ry = 385;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(rx - 28, ry - 10); ctx.lineTo(rx - 36, ry - 64); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(rx + 28, ry - 10); ctx.lineTo(rx + 36, ry - 64); ctx.stroke();
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath(); ctx.roundRect(rx - 54, ry - 16, 108, 32, 8); ctx.fill();
+        ctx.fillStyle = "#22d3ee";
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath(); ctx.arc(rx - 26 + i * 24, ry, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Pulsing 5G arcs
+        const pulse = (Math.sin(t * 5) + 1) * 0.5;
+        ctx.strokeStyle = `rgba(34, 211, 238, ${0.4 + pulse * 0.6})`;
+        ctx.lineWidth = 4;
+        for (let r = 18; r <= 48; r += 15) {
+          ctx.beginPath(); ctx.arc(rx, ry - 68, r, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke();
+        }
+      }
+
+      // 4. Red G-Cap Stickman
+      const sx = 355;
+      const bounce = Math.sin(t * (members >= 150 ? 6 : 2.5)) * (members >= 150 ? 8 : 3);
+      const sy = 365 + bounce;
+
+      // Legs
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 24, sy + 52); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 24, sy + 52); ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 24, sy + 52); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 24, sy + 52); ctx.stroke();
+
+      // Red Sneakers (25+)
+      if (members >= 25) {
+        ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(sx - 26, sy + 54, 14, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(sx + 26, sy + 54, 14, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      // Torso & Arms
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 16;
+      ctx.beginPath(); ctx.moveTo(sx, sy - 64); ctx.lineTo(sx, sy); ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(sx, sy - 64); ctx.lineTo(sx, sy); ctx.stroke();
+
+      const wave = Math.sin(t * 5) * 14;
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(sx, sy - 50); ctx.lineTo(sx - 44, sy - 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx, sy - 50); ctx.lineTo(sx + 48, sy - 62 + wave); ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(sx, sy - 50); ctx.lineTo(sx - 44, sy - 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx, sy - 50); ctx.lineTo(sx + 48, sy - 62 + wave); ctx.stroke();
+
+      // Head
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(sx, sy - 98, 36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Eyes & Smile
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(sx - 12, sy - 102, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 12, sy - 102, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx, sy - 86, 12, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+
+      // Iconic Red G-Cap
+      ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(sx, sy - 110, 35, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(sx - 32, sy - 114, 78, 12, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 18px Inter, sans-serif";
+      ctx.fillText("G", sx - 6, sy - 120);
+
+      // VIP Crown (500+)
+      if (members >= 500) {
+        ctx.fillStyle = "#ffe230"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(sx - 20, sy - 146); ctx.lineTo(sx - 14, sy - 170); ctx.lineTo(sx, sy - 154);
+        ctx.lineTo(sx + 14, sy - 170); ctx.lineTo(sx + 20, sy - 146); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+
+      // 5. Cube Square Cat
+      const cxCat = 490;
+      const pokeJump = pokeTimer > 0 ? Math.abs(Math.sin(pokeTimer * 12)) * 42 : 0;
+      const cyCat = 392 - pokeJump + Math.sin(t * 4.5 + 1) * 3;
+
+      // Ears
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(cxCat - 24, cyCat - 24); ctx.lineTo(cxCat - 16, cyCat - 42); ctx.lineTo(cxCat - 4, cyCat - 24); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cxCat + 4, cyCat - 24); ctx.lineTo(cxCat + 16, cyCat - 42); ctx.lineTo(cxCat + 24, cyCat - 24); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f472b6";
+      ctx.beginPath(); ctx.moveTo(cxCat - 20, cyCat - 25); ctx.lineTo(cxCat - 16, cyCat - 35); ctx.lineTo(cxCat - 9, cyCat - 25); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cxCat + 9, cyCat - 25); ctx.lineTo(cxCat + 16, cyCat - 35); ctx.lineTo(cxCat + 20, cyCat - 25); ctx.fill();
+
+      // Square Body
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(cxCat - 28, cyCat - 26, 56, 50, 12); ctx.fill(); ctx.stroke();
+      // Face
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(cxCat - 11, cyCat - 4, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cxCat + 11, cyCat - 4, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f472b6";
+      ctx.beginPath(); ctx.arc(cxCat, cyCat + 4, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      // Golden Tuna Bowl (150+)
+      if (members >= 150) {
+        ctx.fillStyle = "#f59e0b"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(540, 396, 56, 22, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#0f172a"; ctx.font = "900 11px Inter, sans-serif";
+        ctx.fillText("TUNA", 552, 411);
+      }
+
+      // Party Confetti (500+)
+      if (members >= 500) {
+        const cols = ["#ffe230", "#ef4444", "#22d3ee", "#34d399", "#f472b6"];
+        for (let i = 0; i < 24; i++) {
+          const px = (i * 47 + t * 50) % W;
+          const py = (i * 33 + t * 90) % 420;
+          ctx.fillStyle = cols[i % cols.length];
+          ctx.fillRect(px, py, 8, 8);
+        }
+      }
+
+      requestAnimationFrame(drawScene);
+    }
+
+    updateUI(75);
+    requestAnimationFrame(drawScene);
+  </script>
+</body>
+</html>
